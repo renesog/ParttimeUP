@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PartTimeUP — หางานพาร์ทไทม์ในมหาวิทยาลัย</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0f1724;
+      --card: #0b1220;
+      --accent: linear-gradient(90deg,#6dd3f9 0%, #8f7bff 100%);
+      --glass: rgba(255,255,255,0.04);
+      --muted: #9aa6bf;
+      --success: #22c55e;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 10% 10%, rgba(143,123,255,0.08), transparent), radial-gradient(900px 400px at 90% 90%, rgba(109,211,249,0.05), transparent), var(--bg); color:#e6eef8;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    .container{max-width:1100px;margin:40px auto;padding:24px}
+
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#051025;font-weight:800}
+    h1{font-size:18px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .actions{display:flex;gap:12px;align-items:center}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px 14px;border-radius:10px;color:inherit;cursor:pointer;font-weight:600}
+    .btn.primary{background:var(--accent);color:#021;box-shadow:0 6px 18px rgba(143,123,255,0.12);border:0}
+
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:22px}
+
+    /* Search card */
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:20px;border:1px solid rgba(255,255,255,0.03)}
+    .search-row{display:flex;gap:12px}
+    .input{flex:1;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .filters{display:flex;gap:8px;margin-top:12px}
+    .chip{padding:8px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.03);font-size:13px;color:var(--muted);cursor:pointer}
+
+    .jobs-list{margin-top:18px;display:grid;gap:12px}
+    .job{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:12px;background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border:1px solid rgba(255,255,255,0.02)}
+    .job .left{display:flex;gap:12px;align-items:center}
+    .job .avatar{width:52px;height:52px;border-radius:10px;background:linear-gradient(180deg,#fff2 0%, #fff0 60%);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    .meta{line-height:1}
+    .meta h3{margin:0;font-size:16px}
+    .meta p{margin:0;color:var(--muted);font-size:13px}
+    .job .right{display:flex;gap:10px;align-items:center}
+    .salary{font-weight:700;color:#bff}
+
+    /* Sidebar */
+    .sidebar .stat{display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:10px;margin-bottom:10px;background:var(--glass);border:1px solid rgba(255,255,255,0.02)}
+
+    /* Footer */
+    footer{margin-top:24px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* Modal */
+    .overlay{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;z-index:50}
+    .modal{width:420px;background:linear-gradient(180deg,#071029, #061224);border-radius:14px;padding:20px;border:1px solid rgba(255,255,255,0.03)}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    .form-row{margin-bottom:12px}
+    .form-input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .text-muted{font-size:12px;color:var(--muted)}
+    .linkish{color:#aeb8ff;cursor:pointer}
+
+    /* Dashboard preview */
+    .dashboard{display:none;margin-top:18px}
+    .welcome{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid rgba(255,255,255,0.02)}
+
+    /* Responsive */
+    @media (max-width:900px){
+      .grid{grid-template-columns:1fr;}
+      .modal{width:92%;}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">PT</div>
+        <div>
+          <h1>PartTimeUP</h1>
+          <p class="lead">หางานพาร์ทไทม์ง่าย ๆ ในมหาวิทยาลัยของคุณ</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btn-theme" title="Toggle theme">🌙</button>
+        <button class="btn" id="btn-login">เข้าสู่ระบบ</button>
+        <button class="btn primary" id="btn-post">ลงประกาศงาน</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <h2 style="margin:0 0 6px 0">ค้นหางานพาร์ทไทม์</h2>
+            <p class="text-muted">ค้นหางานใกล้ ๆ คุณ เลือกประเภทหรือกรองตามรายได้ได้</p>
+          </div>
+          <div class="text-muted">อัปเดตล่าสุด: <strong id="last-updated">--</strong></div>
+        </div>
+
+        <div style="margin-top:14px" class="search-row">
+          <input id="q" class="input" placeholder="ค้นหา เช่น พนักงานขาย, ถ่ายรูป, แอดมิน" />
+          <select id="filter" class="input" style="max-width:180px">
+            <option value="all">ทุกประเภท</option>
+            <option value="ร้านอาหาร">ร้านอาหาร</option>
+            <option value="ออนไลน์">งานออนไลน์</option>
+            <option value="สอนพิเศษ">สอนพิเศษ</option>
+            <option value="อีเวนต์">อีเวนต์</option>
+          </select>
+          <button class="btn primary" id="btn-search">ค้นหา</button>
+        </div>
+
+        <div class="filters">
+          <div class="chip" data-type="all">ทั้งหมด</div>
+          <div class="chip" data-type="ร้านอาหาร">ร้านอาหาร</div>
+          <div class="chip" data-type="ออนไลน์">ออนไลน์</div>
+          <div class="chip" data-type="สอนพิเศษ">สอนพิเศษ</div>
+        </div>
+
+        <div class="jobs-list" id="jobs"></div>
+
+        <div style="margin-top:18px;display:flex;gap:10px;align-items:center">
+          <div class="text-muted">ตัวอย่างโปรเจกต์ — ระบบนี้เป็นต้นแบบ (frontend) และมีระบบ login แบบ local</div>
+          <div style="flex:1"></div>
+          <button class="btn" id="btn-sample">เติมตัวอย่างงาน</button>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="card" style="padding:16px">
+          <div class="stat">
+            <div>
+              <div class="text-muted">งานทั้งหมด</div>
+              <div style="font-weight:700;font-size:20px" id="count-jobs">0</div>
+            </div>
+            <div style="text-align:right">
+              <div class="text-muted">ผู้ใช้งาน</div>
+              <div id="count-users" style="font-weight:700;font-size:20px">0</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <h3 style="margin:0 0 8px 0">ฟีเจอร์เด่น</h3>
+            <ul style="margin:0;padding-left:18px;color:var(--muted)">
+              <li>สมัคร-เข้าสู่ระบบ</li>
+              <li>ค้นหาและกรองงาน</li>
+              <li>ลงประกาศงาน (ต้องล็อกอิน)</li>
+              <li>บันทึกงานที่สนใจ</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="card">
+          <h4 style="margin:0 0 8px 0">แนะนำสำหรับนักศึกษา</h4>
+          <p class="text-muted" style="margin:0 0 12px 0">เพิ่มรูปโปรไฟล์และรายละเอียดสั้น ๆ จะช่วยให้ถูกเรียกสัมภาษณ์มากขึ้น</p>
+          <button class="btn primary" id="btn-join">สมัครสมาชิก</button>
+        </div>
+      </aside>
+    </main>
+
+    <section class="dashboard card" id="dashboard">
+      <div class="welcome">
+        <div>
+          <div class="text-muted">สวัสดี</div>
+          <div style="font-weight:700" id="me-name">ผู้ใช้</div>
+        </div>
+        <div>
+          <div class="text-muted">งานที่บันทึก</div>
+          <div id="saved-count" style="font-weight:700">0</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <h4 style="margin:0 0 8px 0">ประกาศของฉัน</h4>
+        <div id="my-jobs" style="display:grid;gap:10px;margin-top:8px"></div>
+      </div>
+    </section>
+
+    <footer>
+      PartTimeUP — Prototype • พัฒนาเพื่อเป็นโปรเจกต์นักศึกษา
+    </footer>
+  </div>
+
+  <!-- Modal: Login / Register / Post -->
+  <div class="overlay" id="overlay">
+    <div class="modal" id="modal">
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    // ------------------ Helper: local storage model ------------------
+    const DB = {
+      usersKey: 'pt_users_v1',
+      jobsKey: 'pt_jobs_v1',
+      sessionKey: 'pt_session_v1',
+      getUsers(){return JSON.parse(localStorage.getItem(this.usersKey) || '[]')},
+      saveUsers(u){localStorage.setItem(this.usersKey, JSON.stringify(u))},
+      getJobs(){return JSON.parse(localStorage.getItem(this.jobsKey) || '[]')},
+      saveJobs(j){localStorage.setItem(this.jobsKey, JSON.stringify(j))},
+      getSession(){return JSON.parse(localStorage.getItem(this.sessionKey) || 'null')},
+      saveSession(s){localStorage.setItem(this.sessionKey, JSON.stringify(s))},
+      clearSession(){localStorage.removeItem(this.sessionKey)}
+    }
+
+    // ------------------ Password hashing (browser) ------------------
+    async function hashPW(pw){
+      const enc = new TextEncoder();
+      const data = enc.encode(pw);
+      const hash = await crypto.subtle.digest('SHA-256', data);
+      const arr = Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+      return arr;
+    }
+
+    // ------------------ UI Elements ------------------
+    const overlay = document.getElementById('overlay');
+    const modal = document.getElementById('modal');
+    const modalContent = document.getElementById('modal-content');
+
+    document.getElementById('btn-login').addEventListener('click', ()=> openModal('login'));
+    document.getElementById('btn-post').addEventListener('click', ()=> openModal('post'));
+    document.getElementById('btn-join').addEventListener('click', ()=> openModal('register'));
+    document.getElementById('btn-sample').addEventListener('click', seedSampleData);
+
+    overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeModal(); });
+
+    function openModal(type){
+      overlay.style.display = 'flex';
+      let html = '';
+      if(type==='login') html = loginHTML();
+      if(type==='register') html = registerHTML();
+      if(type==='post') html = postHTML();
+      modalContent.innerHTML = html;
+      // attach small handlers
+      setTimeout(()=>{
+        if(type==='login') document.getElementById('f-login').addEventListener('submit', onLogin);
+        if(type==='register') document.getElementById('f-register').addEventListener('submit', onRegister);
+        if(type==='post') document.getElementById('f-post').addEventListener('submit', onPost);
+      },50);
+    }
+    function closeModal(){ overlay.style.display='none'; modalContent.innerHTML=''; }
+
+    function loginHTML(){
+      return `
+        <h3>เข้าสู่ระบบ</h3>
+        <p class="text-muted">ลงชื่อเข้าใช้เพื่อสมัครหรือลงประกาศงาน</p>
+        <form id="f-login">
+          <div class="form-row">
+            <label>อีเมล</label>
+            <input class="form-input" name="email" type="email" required />
+          </div>
+          <div class="form-row">
+            <label>รหัสผ่าน</label>
+            <input class="form-input" name="password" type="password" required />
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+            <button type="button" class="btn" onclick="openModal('register')">สมัครสมาชิก</button>
+            <button class="btn primary">เข้าสู่ระบบ</button>
+          </div>
+        </form>
+      `;
+    }
+    function registerHTML(){
+      return `
+        <h3>สมัครสมาชิก</h3>
+        <p class="text-muted">สร้างบัญชีเพื่อใช้งานระบบ</p>
+        <form id="f-register">
+          <div class="form-row"><label>ชื่อ</label><input class="form-input" name="name" required /></div>
+          <div class="form-row"><label>อีเมล</label><input class="form-input" name="email" type="email" required /></div>
+          <div class="form-row"><label>รหัสผ่าน</label><input class="form-input" name="password" type="password" required /></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+            <button type="button" class="btn" onclick="openModal('login')">กลับไปล็อกอิน</button>
+            <button class="btn primary">สมัคร</button>
+          </div>
+        </form>
+      `;
+    }
+    function postHTML(){
+      const sess = DB.getSession();
+      if(!sess){
+        return `<h3>ต้องล็อกอินก่อน</h3><p class="text-muted">กรุณาเข้าสู่ระบบเพื่อลงประกาศงาน</p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" onclick="openModal('login')">เข้าสู่ระบบ</button></div>`
+      }
+      return `
+        <h3>ลงประกาศงานใหม่</h3>
+        <form id="f-post">
+          <div class="form-row"><label>ชื่องาน</label><input class="form-input" name="title" required /></div>
+          <div class="form-row"><label>ประเภท</label><select class="form-input" name="type"><option>ร้านอาหาร</option><option>ออนไลน์</option><option>สอนพิเศษ</option><option>อีเวนต์</option></select></div>
+          <div class="form-row"><label>รายละเอียด</label><textarea class="form-input" name="desc" rows="4" required></textarea></div>
+          <div class="form-row"><label>ค่าแรง / ชั่วโมง</label><input class="form-input" name="salary" required /></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+            <button type="button" class="btn" onclick="closeModal()">ยกเลิก</button>
+            <button class="btn primary">ลงประกาศ</button>
+          </div>
+        </form>
+      `;
+    }
+
+    // ------------------ Handlers ------------------
+    async function onRegister(e){
+      e.preventDefault();
+      const f=new FormData(e.target);
+      const name=f.get('name').trim();
+      const email=f.get('email').trim().toLowerCase();
+      const pw=f.get('password');
+      if(!name||!email||!pw){alert('กรุณากรอกข้อมูลให้ครบ');return}
+      const users = DB.getUsers();
+      if(users.find(u=>u.email===email)){alert('อีเมลนี้มีผู้ใช้แล้ว');return}
+      const pwHash = await hashPW(pw);
+      users.push({id:Date.now(),name,email,password:pwHash,created:new Date().toISOString()});
+      DB.saveUsers(users);
+      DB.saveSession({id:users[users.length-1].id,email});
+      closeModal();
+      renderUI();
+    }
+
+    async function onLogin(e){
+      e.preventDefault();
+      const f=new FormData(e.target);
+      const email=f.get('email').trim().toLowerCase();
+      const pw=f.get('password');
+      const users = DB.getUsers();
+      const user = users.find(u=>u.email===email);
+      if(!user){alert('ไม่พบผู้ใช้');return}
+      const pwHash = await hashPW(pw);
+      if(pwHash!==user.password){alert('รหัสผ่านไม่ถูกต้อง');return}
+      DB.saveSession({id:user.id,email:user.email});
+      closeModal();
+      renderUI();
+    }
+
+    function onPost(e){
+      e.preventDefault();
+      const sess = DB.getSession();
+      if(!sess){alert('ต้องล็อกอินก่อน');closeModal();return}
+      const f=new FormData(e.target);
+      const title=f.get('title').trim();
+      const type=f.get('type');
+      const desc=f.get('desc').trim();
+      const salary=f.get('salary').trim();
+      if(!title||!desc||!salary){alert('กรุณากรอกข้อมูลให้ครบ');return}
+      const jobs = DB.getJobs();
+      const job={id:Date.now(),title,type,desc,salary,author:sess.email,created:new Date().toISOString()};
+      jobs.unshift(job);
+      DB.saveJobs(jobs);
+      closeModal();
+      renderUI();
+    }
+
+    // ------------------ Render ------------------
+    function renderJobs(list){
+      const wrap = document.getElementById('jobs');
+      wrap.innerHTML='';
+      list.forEach(j=>{
+        const el = document.createElement('div');el.className='job';
+        el.innerHTML = `
+          <div class="left">
+            <div class="avatar">${j.title.split(' ').slice(0,2).map(s=>s[0]).join('')}</div>
+            <div class="meta">
+              <h3>${escapeHtml(j.title)}</h3>
+              <p>${escapeHtml(j.type)} • โดย ${escapeHtml(j.author || 'ไม่ระบุ')}</p>
+            </div>
+          </div>
+          <div class="right">
+            <div style="text-align:right">
+              <div class="salary">฿${escapeHtml(j.salary)}</div>
+              <div class="text-muted" style="font-size:12px">${new Date(j.created).toLocaleString('th-TH')}</div>
+            </div>
+            <div style="width:8px"></div>
+            <button class="btn" onclick="saveJob(${j.id})">บันทึก</button>
+            <button class="btn primary" onclick="viewJob(${j.id})">ดูรายละเอียด</button>
+          </div>
+        `;
+        wrap.appendChild(el);
+      });
+      document.getElementById('count-jobs').textContent = list.length;
+    }
+
+    function renderMyJobs(){
+      const sess = DB.getSession();
+      const node = document.getElementById('my-jobs');
+      node.innerHTML='';
+      if(!sess){node.innerHTML='<div class="text-muted">กรุณาเข้าสู่ระบบเพื่อดูประกาศของคุณ</div>';return}
+      const jobs = DB.getJobs().filter(j=>j.author===sess.email);
+      if(jobs.length===0){node.innerHTML='<div class="text-muted">ยังไม่มีประกาศของคุณ</div>';return}
+      jobs.forEach(j=>{
+        const d = document.createElement('div');d.className='job';d.innerHTML=`<div style="flex:1"><strong>${escapeHtml(j.title)}</strong><div class="text-muted">${escapeHtml(j.type)} • ${new Date(j.created).toLocaleDateString('th-TH')}</div></div><div style="display:flex;gap:8px"><button class="btn" onclick="editJob(${j.id})">แก้ไข</button><button class="btn" onclick="deleteJob(${j.id})">ลบ</button></div>`;
+        node.appendChild(d);
+      });
+    }
+
+    function renderUI(){
+      // session
+      const sess = DB.getSession();
+      const loginBtn = document.getElementById('btn-login');
+      const postBtn = document.getElementById('btn-post');
+      const dashboard = document.getElementById('dashboard');
+      if(sess){
+        const users = DB.getUsers();
+        const me = users.find(u=>u.id===sess.id) || {name:'ผู้ใช้'};
+        loginBtn.textContent = 'สวัสดี, ' + (me.name || 'ผู้ใช้');
+        loginBtn.onclick = ()=>{ if(confirm('ต้องการออกจากระบบหรือไม่?')){ DB.clearSession(); renderUI(); } }
+        postBtn.style.display='inline-flex';
+        dashboard.style.display='block';
+        document.getElementById('me-name').textContent = me.name || me.email;
+        renderMyJobs();
+      } else {
+        loginBtn.textContent = 'เข้าสู่ระบบ';
+        loginBtn.onclick = ()=> openModal('login');
+        postBtn.style.display='inline-flex';
+        dashboard.style.display='none';
+      }
+
+      // jobs
+      const jobs = DB.getJobs();
+      renderJobs(jobs);
+
+      // counts
+      document.getElementById('count-jobs').textContent = jobs.length;
+      document.getElementById('count-users').textContent = DB.getUsers().length;
+      document.getElementById('last-updated').textContent = (jobs[0]? new Date(jobs[0].created).toLocaleString('th-TH') : '-');
+
+      // saved count
+      const saved = JSON.parse(localStorage.getItem('pt_saved_'+(DB.getSession()?.email||'anon')) || '[]');
+      document.getElementById('saved-count').textContent = saved.length;
+    }
+
+    // ------------------ Small actions ------------------
+    function viewJob(id){
+      const job = DB.getJobs().find(j=>j.id===id);
+      if(!job){alert('ไม่พบงาน');return}
+      const html = `
+        <h3>${escapeHtml(job.title)}</h3>
+        <p class="text-muted">${escapeHtml(job.type)} • โดย ${escapeHtml(job.author)}</p>
+        <p style="margin-top:12px">${escapeHtml(job.desc)}</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">ปิด</button><button class="btn primary" onclick="applyTo(${job.id})">สมัคร / ติดต่อ</button></div>
+      `;
+      overlay.style.display='flex'; modalContent.innerHTML=html;
+    }
+
+    function saveJob(id){
+      const sess = DB.getSession();
+      const key = 'pt_saved_'+(sess?.email || 'anon');
+      const arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if(arr.includes(id)){alert('บันทึกแล้ว');return}
+      arr.push(id); localStorage.setItem(key, JSON.stringify(arr));
+      renderUI();
+      alert('บันทึกแล้วไปดูในแดชบอร์ดเมื่อล็อกอิน');
+    }
+
+    function applyTo(id){
+      const sess = DB.getSession();
+      if(!sess){ if(confirm('ต้องการเข้าสู่ระบบเพื่อสมัครหรือไม่?')){ openModal('login'); } return }
+      const job = DB.getJobs().find(j=>j.id===id);
+      if(!job){alert('ไม่พบงาน');return}
+      // จำลองการติดต่อ — ในแอปจริงจะส่งอีเมลหรือข้อความ
+      alert(`ส่งคำขอสมัครให้ผู้ประกาศ: ${job.author} (ติดต่อผ่านอีเมล)`);
+      closeModal();
+    }
+
+    function editJob(id){
+      const job = DB.getJobs().find(j=>j.id===id); if(!job){alert('ไม่พบงาน');return}
+      // เปิด modal กับฟอร์มเติมข้อมูล (ย่อ) — เพื่อความสั้นของตัวอย่าง ใช้ prompt
+      const title = prompt('ชื่องาน', job.title); if(!title) return;
+      const salary = prompt('ค่าแรง', job.salary); if(!salary) return;
+      job.title = title; job.salary = salary; DB.saveJobs(DB.getJobs()); renderUI();
+    }
+    function deleteJob(id){ if(!confirm('ลบงานนี้หรือไม่?'))return; const jobs=DB.getJobs().filter(j=>j.id!==id); DB.saveJobs(jobs); renderUI(); }
+
+    // ------------------ Utilities ------------------
+    function escapeHtml(str){ if(!str) return ''; return String(str).replace(/[&<>"']/g, function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+
+    // ------------------ Seed sample data ------------------
+    function seedSampleData(){
+      const users = DB.getUsers();
+      if(users.length===0){
+        // create demo user (password: demo123)
+        hashPW('demo123').then(h=>{
+          users.push({id:1,name:'น้องมิน',email:'min@student.up.edu',password:h});
+          DB.saveUsers(users);
+          createSampleJobs();
+        })
+      } else {
+        createSampleJobs();
+      }
+    }
+    function createSampleJobs(){
+      const jobs = [
+        {id:101,title:'พนักงานเสิร์ฟ (ร้านคาเฟ่)',type:'ร้านอาหาร',desc:'ทำงานเป็นกะ ช่วงเย็น-กลางคืน มีทิป',salary:'60/ชม',author:'cafe@up.edu',created:new Date().toISOString()},
+        {id:102,title:'สอนพิเศษคณิต ม.ต้น',type:'สอนพิเศษ',desc:'สอนที่บ้านหรือออนไลน์ สอนแบบตัวต่อตัว',salary:'300/ชั่วโมง',author:'tutor@up.edu',created:new Date().toISOString()},
+        {id:103,title:'ช่างภาพงานอีเวนต์',type:'อีเวนต์',desc:'ถ่ายภาพงานรับปริญญา ค่าใช้จ่ายเพิ่มเติมสำหรับอุปกรณ์',salary:'1500/งาน',author:'photo@up.edu',created:new Date().toISOString()}
+      ];
+      const stored = DB.getJobs();
+      DB.saveJobs([...jobs,...stored]);
+      renderUI();
+    }
+
+    // ------------------ Filters and search ------------------
+    document.getElementById('btn-search').addEventListener('click', ()=>{
+      const q = document.getElementById('q').value.toLowerCase();
+      const f = document.getElementById('filter').value;
+      const list = DB.getJobs().filter(j=>{
+        const matchQ = !q || (j.title+j.desc+j.type).toLowerCase().includes(q);
+        const matchF = f==='all' || j.type===f;
+        return matchQ && matchF;
+      });
+      renderJobs(list);
+    });
+    document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click', (e)=>{
+      const t = e.target.dataset.type;
+      document.getElementById('filter').value = t==='all'? 'all' : t;
+      document.getElementById('btn-search').click();
+    }));
+
+    // ------------------ Misc: theme toggle ------------------
+    document.getElementById('btn-theme').addEventListener('click', ()=>{
+      document.body.classList.toggle('alt');
+      if(document.body.classList.contains('alt')){ document.body.style.background='linear-gradient(180deg,#f7fafc,#eef2ff)'; document.body.style.color='#071029'; } else { document.body.style.background='radial-gradient(1200px 600px at 10% 10%, rgba(143,123,255,0.08), transparent), radial-gradient(900px 400px at 90% 90%, rgba(109,211,249,0.05), transparent), var(--bg)'; document.body.style.color='#e6eef8'; }
+    });
+
+    // ------------------ Init ------------------
+    (function init(){ renderUI(); })();
+  </script>
+</body>
+</html>
